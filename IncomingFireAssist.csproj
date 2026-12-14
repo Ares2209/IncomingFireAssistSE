@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Ce projet sert uniquement à l'autocomplétion dans l'éditeur et à vérifier que le code compile
+    (dotnet build). En jeu, Pulsar compile lui-même les fichiers .cs de ce dossier
+    (« Development Folder »), il n'a pas besoin de ce fichier.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>IncomingFireAssist</AssemblyName>
+    <RootNamespace>IncomingFireAssist</RootNamespace>
+    <Nullable>disable</Nullable>
+    <Bin64 Condition="'$(Bin64)' == ''">$(registry:HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 244850@InstallLocation)\Bin64</Bin64>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <GameReference Include="Sandbox.Common;Sandbox.Game;Sandbox.Graphics;SpaceEngineers.Game;SpaceEngineers.ObjectBuilders;VRage;VRage.Audio;VRage.Game;VRage.Input;VRage.Library;VRage.Math;VRage.Render" />
+    <Reference Include="@(GameReference)">
+      <HintPath>$(Bin64)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>
