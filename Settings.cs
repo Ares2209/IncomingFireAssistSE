@@ -39,10 +39,11 @@ namespace IncomingFireAssist
         public static double GuidedConeDegrees = 30;
 
         /// <summary>
-        /// Munition des gatlings (chargeur NATO_25x184mm). Assis dans un siège (cockpit, siège passager, poste de contrôle),
-        /// seules les autres armes sont affichées ; debout, seules les gatlings le sont.
+        /// Munitions affichées seulement quand on n'est pas assis : gatlings (chargeur NATO_25x184mm → LargeCaliber)
+        /// et tourelles intérieures (AntiPersonnelTurret_Mag → AntiPersonnelTurretMunition).
+        /// Assis dans un siège (cockpit, siège passager, poste de contrôle), seules les autres armes sont affichées.
         /// </summary>
-        public static string GatlingAmmoSubtype = "LargeCaliber";
+        public static string[] StandingAmmoSubtypes = { "LargeCaliber", "AntiPersonnelTurretMunition" };
 
         /// <summary>Un obus dont le sous-type contient ce texte est un tir de railgun (violet, priorité max).</summary>
         public static string RailgunAmmoKeyword = "Railgun";

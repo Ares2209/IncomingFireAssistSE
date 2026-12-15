@@ -15,15 +15,16 @@ Pulsar compile lui-même les `.cs` du dossier. Le `.csproj` sert seulement à l'
 ## En jeu
 
 - **Ctrl + Maj + T** : active ou désactive l'assistance.
-- **Assis dans un siège** (cockpit, siège passager, poste de contrôle) : toutes les armes sont affichées **sauf les gatlings**.
-- **Pas assis** (à pied, ou aux commandes d'une télécommande ou d'une tourelle sans être dans un siège) : **seules les gatlings** sont affichées.
+- **Assis dans un siège** (cockpit, siège passager, poste de contrôle) : toutes les armes sont affichées **sauf les gatlings et les tourelles intérieures**.
+- **Pas assis** (à pied, ou aux commandes d'une télécommande ou d'une tourelle sans être dans un siège) : **seules les gatlings et les tourelles intérieures** sont affichées.
 - Les tirs de **railgun** sont en **violet** et passent toujours en premier (dessin et HUD), même dans un tir de barrage.
 - Les autres trajectoires sont dessinées jusqu'à la fin de la portée du tir :
   - **rouge vif** : va toucher un bloc du vaisseau (ou toi, à pied) ;
   - **orange** : frôle (entre dans la boîte englobante ou le rayon d'explosion sans toucher de bloc) ;
   - **rouge pâle** : tir lourd qui ne passera pas par toi ;
   - le trait très pâle derrière montre d'où vient le tir.
-- Un point marque l'endroit de la coque qui sera touché. Une **flèche verte** part de ce point dans la direction d'esquive.
+- La **cellule de la grille** qui va être touchée (un cube de 2,5 m sur grand vaisseau, 0,5 m sur petit) est encadrée
+  en **jaune**, visible à travers les blocs. C'est la cellule elle-même qui est encadrée, pas tout le bloc qui l'occupe.
 - Le HUD affiche le temps avant impact, la direction d'où vient le tir, la direction d'esquive
   (par rapport au cockpit), la distance à parcourir et l'accélération nécessaire, comparée à celle que tes propulseurs peuvent fournir.
 

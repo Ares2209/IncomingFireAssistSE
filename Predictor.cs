@@ -1,5 +1,6 @@
 using System;
 using Sandbox.Definitions;
+using Sandbox.Game.Entities;
 using VRageMath;
 
 namespace IncomingFireAssist
@@ -131,6 +132,8 @@ namespace IncomingFireAssist
             int bestVolume = -1;
             Vector3D bestPoint = Vector3D.Zero;
             Vector3D bestDir = Vector3D.Zero;
+            MyCubeGrid bestGrid = null;
+            Vector3I bestCell = Vector3I.Zero;
 
             for (int k = 0; k < ship.Volumes.Count; k++)
             {
@@ -140,16 +143,25 @@ namespace IncomingFireAssist
 
                 ThreatLevel level = ThreatLevel.Hit;
                 Vector3D point = entry;
+                MyCubeGrid grid = null;
+                Vector3I hitCell = Vector3I.Zero;
 
                 if (volume.Grid != null)
                 {
                     // La boîte englobante contient du vide : on vérifie qu'un bloc est réellement sur le chemin.
+                    // RayCastBlocks renvoie la cellule occupée (un cube de la grille), pas l'origine du bloc.
                     double length = volume.LocalBox.Size.Length() + threat.ExtraMargin * 2;
                     Vector3I? cell = volume.Grid.RayCastBlocks(entry, entry + dir * length);
                     if (cell.HasValue)
+                    {
                         point = volume.Grid.GridIntegerToWorld(cell.Value);
+                        grid = volume.Grid;
+                        hitCell = cell.Value;
+                    }
                     else
+                    {
                         level = ThreatLevel.NearMiss;
+                    }
                 }
 
                 bool better = !found || level > bestLevel || (level == bestLevel && time < bestTime);
@@ -162,6 +174,8 @@ namespace IncomingFireAssist
                 bestVolume = k;
                 bestPoint = point;
                 bestDir = dir;
+                bestGrid = grid;
+                bestCell = hitCell;
             }
 
             if (!found)
@@ -171,6 +185,8 @@ namespace IncomingFireAssist
             threat.TimeToImpact = bestTime;
             threat.ImpactPoint = bestPoint;
             threat.IncomingDir = bestDir;
+            threat.HitGrid = bestGrid;
+            threat.HitCell = bestCell;
             ComputeDodge(threat, ship, ship.Volumes[bestVolume]);
         }
 

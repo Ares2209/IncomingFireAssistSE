@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
 using Sandbox.Definitions;
+using Sandbox.Game.Entities;
 using Sandbox.Game.GameSystems;
 using Sandbox.Game.GUI;
 using Sandbox.Game.Weapons;
@@ -32,13 +33,14 @@ namespace IncomingFireAssist
 
         private static readonly MyStringId ThreatLine = MyStringId.GetOrCompute("WeaponLaserIgnoreDepth");
         private static readonly MyStringId SafeLine = MyStringId.GetOrCompute("WeaponLaser");
-        private static readonly MyStringId Dot = MyStringId.GetOrCompute("WhiteDot");
 
         private static readonly Vector4 HitColor = new Vector4(1f, 0.05f, 0.05f, 1f);
         private static readonly Vector4 NearMissColor = new Vector4(1f, 0.45f, 0f, 0.9f);
         private static readonly Vector4 SafeColor = new Vector4(0.6f, 0f, 0f, 0.35f);
         private static readonly Vector4 PastColor = new Vector4(0.5f, 0.1f, 0.1f, 0.2f);
-        private static readonly Vector4 DodgeColor = new Vector4(0.1f, 1f, 0.2f, 1f);
+
+        // Cellule de la grille qui va être touchée.
+        private static readonly Color CellColor = new Color(255, 220, 0);
 
         // Railgun : violet, du plus vif (va toucher) au plus pâle (passe à côté).
         private static readonly Vector4 RailHitColor = new Vector4(0.8f, 0.1f, 1f, 1f);
@@ -75,6 +77,7 @@ namespace IncomingFireAssist
         private readonly List<IMyHudNotification> notifications = new List<IMyHudNotification>();
         private readonly Dictionary<MyDefinitionBase, string> names = new Dictionary<MyDefinitionBase, string>();
         private readonly StringBuilder text = new StringBuilder();
+        private readonly HashSet<(long, Vector3I)> drawnCells = new HashSet<(long, Vector3I)>();
 
         private int tick;
         private int lastAlertCount;
@@ -219,9 +222,9 @@ namespace IncomingFireAssist
             if (ammo == null)
                 return;
 
-            // Assis : tout sauf les gatlings. Debout : seulement les gatlings.
-            bool gatling = ammo.Id.SubtypeName == Settings.GatlingAmmoSubtype;
-            if (gatling == ship.Seated)
+            // Assis : tout sauf les gatlings et les tourelles intérieures. Pas assis : seulement celles-ci.
+            bool standing = Array.IndexOf(Settings.StandingAmmoSubtypes, ammo.Id.SubtypeName) >= 0;
+            if (standing == ship.Seated)
                 return;
 
             double duration = Predictor.TimeToRangeLimit(position, velocity, gravity, origin, maxTrajectory, Settings.Horizon);
@@ -512,6 +515,7 @@ namespace IncomingFireAssist
             Vector3D eye = camera.WorldMatrix.Translation;
 
             int drawn = 0;
+            drawnCells.Clear();
             foreach (Threat threat in threats)
             {
                 if (drawn >= Settings.MaxDrawnTrajectories)
@@ -558,24 +562,34 @@ namespace IncomingFireAssist
                     }
                 }
 
-                if (danger)
-                    DrawImpact(threat, color, eye);
+                // Une seule fois par cellule, même si plusieurs tirs la visent.
+                if (threat.Level == ThreatLevel.Hit && threat.HitGrid != null && drawnCells.Add((threat.HitGrid.EntityId, threat.HitCell)))
+                    DrawCell(threat.HitGrid, threat.HitCell, eye);
 
                 drawn++;
             }
         }
 
-        private void DrawImpact(Threat threat, Vector4 color, Vector3D eye)
+        /// <summary>
+        /// Encadre en jaune la cellule de la grille (un cube de 2,5 m ou 0,5 m) qui va être touchée, et non le bloc
+        /// entier. Recalculée à chaque image pour suivre la grille, visible à travers les blocs.
+        /// </summary>
+        private static void DrawCell(MyCubeGrid grid, Vector3I cell, Vector3D eye)
         {
-            float size = (float)Math.Max(0.6, Vector3D.Distance(eye, threat.ImpactPoint) * 0.012);
-            MyTransparentGeometry.AddPointBillboard(Dot, color, threat.ImpactPoint, size, 0, blendType: MyBillboard.BlendTypeEnum.AdditiveTop);
+            if (grid.Closed || grid.MarkedForClose)
+                return;
 
-            // Flèche verte : direction d'esquive, depuis le point d'impact.
-            if (threat.Level == ThreatLevel.Hit && threat.DodgeDistance > 0)
-            {
-                double length = Math.Max(threat.DodgeDistance, ship.Sphere.Radius * 0.5);
-                DrawSegment(ThreatLine, DodgeColor, threat.ImpactPoint, threat.ImpactPoint + threat.DodgeDir * length, eye, 1.2f);
-            }
+            MatrixD matrix = grid.WorldMatrix;
+            matrix.Translation = grid.GridIntegerToWorld(cell);
+
+            // Légèrement plus grand que la cellule pour ne pas se confondre avec les faces du bloc.
+            double half = grid.GridSize * 0.52;
+            BoundingBoxD box = new BoundingBoxD(new Vector3D(-half), new Vector3D(half));
+            Color color = CellColor;
+            float lineWidth = (float)Math.Max(0.02, Vector3D.Distance(eye, matrix.Translation) * 0.0015);
+
+            MySimpleObjectDraw.DrawTransparentBox(ref matrix, ref box, ref color, MySimpleObjectRasterizer.Wireframe, 1,
+                lineWidth, null, ThreatLine, blendType: MyBillboard.BlendTypeEnum.AdditiveTop);
         }
 
         private static void DrawSegment(MyStringId material, Vector4 color, Vector3D from, Vector3D to, Vector3D eye, float width)

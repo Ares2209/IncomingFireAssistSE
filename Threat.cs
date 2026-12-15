@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sandbox.Game.Entities;
 using VRageMath;
 
 namespace IncomingFireAssist
@@ -51,6 +52,12 @@ namespace IncomingFireAssist
         /// <summary>Point d'impact sur la coque, à la position actuelle du vaisseau.</summary>
         public Vector3D ImpactPoint;
 
+        /// <summary>Grille dont une cellule sera touchée, null si aucune (personnage, frôlement, missile guidé).</summary>
+        public MyCubeGrid HitGrid;
+
+        /// <summary>Cellule de <see cref="HitGrid"/> (un cube de la grille, pas le bloc entier) qui sera touchée.</summary>
+        public Vector3I HitCell;
+
         /// <summary>Direction du mouvement du tir par rapport au vaisseau, au moment de l'impact.</summary>
         public Vector3D IncomingDir;
 
@@ -76,6 +83,8 @@ namespace IncomingFireAssist
             ExtraMargin = Distance = TimeToImpact = 0;
             Level = ThreatLevel.Safe;
             ImpactPoint = IncomingDir = DodgeDir = Vector3D.Zero;
+            HitGrid = null;
+            HitCell = Vector3I.Zero;
             DodgeDistance = DodgeAccelRequired = 0;
             DodgeAccelAvailable = double.NaN;
         }
